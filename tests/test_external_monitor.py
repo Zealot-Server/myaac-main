@@ -21,7 +21,9 @@ class PacketLossTests(unittest.TestCase):
     def test_loss_threshold(self):
         self.assertTrue(self.run_ping('20 packets transmitted, 19 received, 5% packet loss')[0])
         self.assertFalse(self.run_ping('20 packets transmitted, 16 received, 20% packet loss')[0])
-        self.assertFalse(self.run_ping('20 packets transmitted, 0 received, 100% packet loss')[0])
+        ok, message = self.run_ping('20 packets transmitted, 0 received, 100% packet loss')
+        self.assertTrue(ok)
+        self.assertIn('indisponivel', message)
 
     def test_icmp_unavailable_is_reported_as_unknown(self):
         ok, message = self.run_ping('some other output')

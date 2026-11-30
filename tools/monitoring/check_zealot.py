@@ -48,7 +48,10 @@ def packet_loss():
         if 'packet loss' in line.lower():
             match = re.search(r'(\d+(?:\.\d+)?)% packet loss', line, re.I)
             if match:
-                return float(match.group(1)) < 20, line.strip()
+                loss = float(match.group(1))
+                if loss == 100:
+                    return True, 'medicao ICMP indisponivel ou bloqueada: ' + line.strip()
+                return loss < 20, line.strip()
     return True, 'medicao ICMP indisponivel: ' + result.stderr.strip()[:200]
 
 

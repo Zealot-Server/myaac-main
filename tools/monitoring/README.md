@@ -2,7 +2,9 @@
 
 O workflow consulta o site, a resposta da API de login e a porta TCP do jogo. A
 perda de pacotes é medida por ICMP com 20 pacotes; perda igual ou superior a
-20% causa falha. Uma medição ICMP indisponível é registrada como desconhecida,
+20% e inferior a 100% causa falha. Perda de 100% pode indicar bloqueio de ICMP
+no executor e é registrada como medição desconhecida; a porta TCP do jogo é
+verificada separadamente. Uma medição ICMP indisponível é registrada como desconhecida,
 pois bloqueio de ping não comprova indisponibilidade do jogo.
 
 As falhas de serviço são enviadas para `server.zealot@gmail.com` pelo Brevo,
