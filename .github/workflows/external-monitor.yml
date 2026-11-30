@@ -1,0 +1,35 @@
+name: External service monitoring
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: external-service-monitoring
+  cancel-in-progress: false
+jobs:
+  probe:
+    name: Check website, login, game and network
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test monitor logic
+        run: python3 -m unittest discover -s tests -p test_external_monitor.py
+      - name: Probe public services
+        id: probe
+        run: |
+          set -o pipefail
+          python3 tools/monitoring/check_zealot.py | tee monitor-result.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Verify alert credentials exist
+        env:
+          MONITOR_SMTP_USER: ${{ secrets.MONITOR_SMTP_USER }}
+          MONITOR_SMTP_PASSWORD: ${{ secrets.MONITOR_SMTP_PASSWORD }}
+        run: test -n "$MONITOR_SMTP_USER" && test -n "$MONITOR_SMTP_PASSWORD"
+      - name: Send email alert
+        if: failure() && steps.probe.outcome == 'failure'
+        env:
+          MONITOR_SMTP_USER: ${{ secrets.MONITOR_SMTP_USER }}
+          MONITOR_SMTP_PASSWORD: ${{ secrets.MONITOR_SMTP_PASSWORD }}
+        run: python3 tools/monitoring/send_alert.py
