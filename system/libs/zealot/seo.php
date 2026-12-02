@@ -72,6 +72,16 @@ function zealotSeoMetadata($page, array $query = [])
   $validRoute =
     (!isset($query['subtopic']) || !isset($query['p'])) &&
     ($route === null || (is_string($route) && strtolower($route) === $page));
+  // MyAAC also uses legacy links such as ?downloadclient and ?news.
+  // Accept only an exact bare route; never copy arbitrary query parameters.
+  if (
+    $route === null &&
+    count($query) === 1 &&
+    array_key_exists($page, $query) &&
+    $query[$page] === ''
+  ) {
+    $extra = [];
+  }
   $indexable = $public && count($extra) === 0 && $validRoute;
   return [
     'page' => $page,
