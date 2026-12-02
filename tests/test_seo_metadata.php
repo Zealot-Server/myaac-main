@@ -51,6 +51,16 @@ checkSeo(
   'download page must be indexable'
 );
 checkSeo(
+  zealotSeoMetadata('downloadclient', ['downloadclient' => ''])['indexable'] === true,
+  'legacy public route must be indexable'
+);
+checkSeo(
+  zealotSeoMetadata('downloadclient', ['downloadclient' => '', 'token' => 'secret'])[
+    'indexable'
+  ] === false,
+  'legacy route with extra parameters must not be tracked'
+);
+checkSeo(
   zealotSeoMetadata('news', ['subtopic' => 'news', 'p' => 'secret-token'])['indexable'] === false,
   'ambiguous routes must not be tracked'
 );
