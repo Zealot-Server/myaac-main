@@ -14,3 +14,7 @@ jobs:
         run: |
           git ls-files -z -- '*.php' ':(exclude)system/libs/polyfill-mbstring/bootstrap80.php' |
             xargs -0 -r -n 1 php -d error_reporting='E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED' -l
+      - name: Validate SEO and analytics consent
+        run: |
+          php tests/test_seo_metadata.php
+          node tests/test_analytics_consent.cjs
