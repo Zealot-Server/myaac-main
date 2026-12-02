@@ -17,33 +17,52 @@ function getVocationImage($vocation = null, $groupName = '', $groupId = null)
 {
   global $config;
 
-  $group = strtolower(trim((string)$groupName));
-  if ($groupId !== null && (int)$groupId >= 4) {
-    if (strpos($group, 'god') !== false || strpos($group, 'admin') !== false || strpos($group, 'administrator') !== false) {
+  $group = strtolower(trim((string) $groupName));
+  if ($groupId !== null && (int) $groupId >= 4) {
+    if (
+      strpos($group, 'god') !== false ||
+      strpos($group, 'admin') !== false ||
+      strpos($group, 'administrator') !== false
+    ) {
       return 'images/gamemaster.gif';
     }
 
-    if (strpos($group, 'gamemaster') !== false || strpos($group, 'game master') !== false || strpos($group, 'gm') !== false) {
+    if (
+      strpos($group, 'gamemaster') !== false ||
+      strpos($group, 'game master') !== false ||
+      strpos($group, 'gm') !== false
+    ) {
       return 'images/gamemaster.gif';
     }
   }
 
-  if (strpos($group, 'god') !== false || strpos($group, 'admin') !== false || strpos($group, 'administrator') !== false) {
+  if (
+    strpos($group, 'god') !== false ||
+    strpos($group, 'admin') !== false ||
+    strpos($group, 'administrator') !== false
+  ) {
     return 'images/gamemaster.gif';
   }
 
-  if (strpos($group, 'gamemaster') !== false || strpos($group, 'game master') !== false || strpos($group, 'gm') !== false) {
+  if (
+    strpos($group, 'gamemaster') !== false ||
+    strpos($group, 'game master') !== false ||
+    strpos($group, 'gm') !== false
+  ) {
     return 'images/gamemaster.gif';
   }
 
   $name = '';
   if (is_numeric($vocation)) {
-    $vocationId = (int)$vocation;
+    $vocationId = (int) $vocation;
     if (isset($config['vocations'][$vocationId])) {
       $name = strtolower($config['vocations'][$vocationId]);
     } else {
-      $baseAmount = (int)($config['vocations_amount'] ?? 4);
-      $baseId = $baseAmount > 0 && $vocationId > $baseAmount ? (($vocationId - 1) % $baseAmount) + 1 : $vocationId;
+      $baseAmount = (int) ($config['vocations_amount'] ?? 4);
+      $baseId =
+        $baseAmount > 0 && $vocationId > $baseAmount
+          ? (($vocationId - 1) % $baseAmount) + 1
+          : $vocationId;
       $map = [
         0 => 'rook',
         1 => 'sorcerer',
@@ -54,13 +73,17 @@ function getVocationImage($vocation = null, $groupName = '', $groupId = null)
       $name = $map[$baseId] ?? '';
     }
   } else {
-    $name = strtolower((string)$vocation);
+    $name = strtolower((string) $vocation);
   }
 
   if (strpos($name, 'admin') !== false || strpos($name, 'god') !== false) {
     return 'images/adm.gif';
   }
-  if (strpos($name, 'gamemaster') !== false || strpos($name, 'game master') !== false || preg_match('/\bgm\b/', $name)) {
+  if (
+    strpos($name, 'gamemaster') !== false ||
+    strpos($name, 'game master') !== false ||
+    preg_match('/\bgm\b/', $name)
+  ) {
     return 'images/gamemaster.gif';
   }
   if (strpos($name, 'monk') !== false) {
@@ -85,11 +108,11 @@ function getVocationImage($vocation = null, $groupName = '', $groupId = null)
 function getLibraryCreatureImage($name, $fallback = 'demon')
 {
   $normalize = static function ($value) {
-    $value = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', (string)$value);
+    $value = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', (string) $value);
     return strtolower(preg_replace('/[^a-z0-9]/i', '', $value));
   };
 
-  $name = trim((string)$name);
+  $name = trim((string) $name);
   $candidates = [];
   $exact = $normalize($name);
   if ($exact !== '') {
@@ -143,7 +166,9 @@ function getDailyBoostSpriteUrl($name, $lookType = null, $lookTypeEx = null)
   }
 
   $transliterated = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', trim((string) $name));
-  $spriteKey = strtolower(preg_replace('/[^a-z0-9]/i', '', $transliterated === false ? (string) $name : $transliterated));
+  $spriteKey = strtolower(
+    preg_replace('/[^a-z0-9]/i', '', $transliterated === false ? (string) $name : $transliterated)
+  );
   if ($spriteKey === '') {
     return null;
   }
@@ -176,7 +201,11 @@ function getDailyBoostSpriteUrl($name, $lookType = null, $lookTypeEx = null)
   // not match the boosted creature's normalized name.
   if (isset($registry[$spriteKey]) && is_string($registry[$spriteKey])) {
     $registeredPath = ltrim($registry[$spriteKey], '/');
-    if (strpos($registeredPath, 'images/library/') === 0 && strpos($registeredPath, '..') === false && file_exists(BASE . $registeredPath)) {
+    if (
+      strpos($registeredPath, 'images/library/') === 0 &&
+      strpos($registeredPath, '..') === false &&
+      file_exists(BASE . $registeredPath)
+    ) {
       return $registeredPath;
     }
   }
@@ -211,7 +240,7 @@ function getDailyBoostSpriteDisplaySize($relativePath)
   }
 
   $nativeSize = max((int) $dimensions[0], (int) $dimensions[1]);
-  return min(54, max(1, (int) round($nativeSize * 54 / 64)));
+  return min(54, max(1, (int) round(($nativeSize * 54) / 64)));
 }
 
 function message($message, $type, $return)
@@ -458,7 +487,11 @@ function getItemImage($id, $count = 1, $fallbackImage = 'empty.gif')
   // then relying on the browser error handler to replace it.
   if ($id <= 0) {
     $alt = ucwords(str_replace(['no_', '.gif', '_'], ['', '', ' '], basename($fallbackImage)));
-    return '<img src="' . $fallback . '" width="32" height="32" border="0" alt="' . htmlspecialchars($alt, ENT_QUOTES, 'UTF-8') . '" loading="lazy" />';
+    return '<img src="' .
+      $fallback .
+      '" width="32" height="32" border="0" alt="' .
+      htmlspecialchars($alt, ENT_QUOTES, 'UTF-8') .
+      '" loading="lazy" />';
   }
 
   $imageExtension = 'gif';
@@ -473,22 +506,44 @@ function getItemImage($id, $count = 1, $fallbackImage = 'empty.gif')
 
   // Newer OTClient assets are exported as PNG. Prefer them when available,
   // while keeping the legacy GIF catalogue as the default for the rest site.
-  if (strpos($itemImagesUrl, '://') === false && is_file(BASE . $itemImagesUrl . $file_name . '.png')) {
+  if (
+    strpos($itemImagesUrl, '://') === false &&
+    is_file(BASE . $itemImagesUrl . $file_name . '.png')
+  ) {
     $imageExtension = 'png';
-  } elseif (strpos($itemImagesUrl, '://') === false && $count > 1 && is_file(BASE . $itemImagesUrl . (int) $id . '.png')) {
+  } elseif (
+    strpos($itemImagesUrl, '://') === false &&
+    $count > 1 &&
+    is_file(BASE . $itemImagesUrl . (int) $id . '.png')
+  ) {
     // OTClient exports one sprite per item type. Legacy MyAAC sometimes has
     // dedicated "item-amount.gif" files, so fall back to the base exported
     // sprite for stackable items instead of rendering an empty placeholder.
     $file_name = (int) $id;
     $imageExtension = 'png';
-  } elseif (strpos($itemImagesUrl, '://') === false && $count > 1 && !is_file(BASE . $itemImagesUrl . $file_name . '.gif') && is_file(BASE . $itemImagesUrl . (int) $id . '.gif')) {
+  } elseif (
+    strpos($itemImagesUrl, '://') === false &&
+    $count > 1 &&
+    !is_file(BASE . $itemImagesUrl . $file_name . '.gif') &&
+    is_file(BASE . $itemImagesUrl . (int) $id . '.gif')
+  ) {
     $file_name = (int) $id;
   }
   $alt = !empty($name) ? $name : 'Item';
 
-  return '<img src="' . $itemImagesUrl . $file_name . '.' . $imageExtension . '"' . $tooltip
-    . ' width="32" height="32" border="0" alt="' . htmlspecialchars($alt, ENT_QUOTES, 'UTF-8') . '" loading="lazy"'
-    . ' onerror="this.onerror=null;this.src=\'' . $fallback . '\';" />';
+  return '<img src="' .
+    $itemImagesUrl .
+    $file_name .
+    '.' .
+    $imageExtension .
+    '"' .
+    $tooltip .
+    ' width="32" height="32" border="0" alt="' .
+    htmlspecialchars($alt, ENT_QUOTES, 'UTF-8') .
+    '" loading="lazy"' .
+    ' onerror="this.onerror=null;this.src=\'' .
+    $fallback .
+    '\';" />';
 }
 
 function getFlagImage($country)
@@ -879,39 +934,86 @@ function template_header($is_admin = false)
   if (!$is_admin) {
     require_once SYSTEM . 'libs/zealot/seo.php';
     $seo = zealotSeoMetadata(defined('PAGE') ? PAGE : 'news', $_GET);
-    $escape = static function ($value) { return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); };
+    $escape = static function ($value) {
+      return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    };
     $title = $escape($seo['title']);
-    $documentTitle = $seo['indexable'] ? $title : $escape(strip_tags((string) ($title_full ?? $seo['title'])));
+    $documentTitle = $seo['indexable']
+      ? $title
+      : $escape(strip_tags((string) ($title_full ?? $seo['title'])));
     $description = $escape($seo['description']);
     $url = $escape($seo['url']);
-    $image = 'https://www.zealot.website/templates/tibiacom/images/header/zealot-site-background.jpg';
+    $image =
+      'https://www.zealot.website/templates/tibiacom/images/header/zealot-site-background.jpg';
     $robots = $seo['indexable'] ? 'index, follow, max-image-preview:large' : 'noindex, follow';
-    $ret .= '<base href="' . $escape(BASE_URL) . '" />' .
-      '<title>' . $documentTitle . '</title>' .
-      '<meta name="description" content="' . $description . '" />' .
-      '<meta name="robots" content="' . $robots . '" />' .
-      '<link rel="canonical" href="' . $url . '" />' .
+    $ret .=
+      '<base href="' .
+      $escape(BASE_URL) .
+      '" />' .
+      '<title>' .
+      $documentTitle .
+      '</title>' .
+      '<meta name="description" content="' .
+      $description .
+      '" />' .
+      '<meta name="robots" content="' .
+      $robots .
+      '" />' .
+      '<link rel="canonical" href="' .
+      $url .
+      '" />' .
       '<meta property="og:type" content="website" />' .
       '<meta property="og:site_name" content="Zealot Server" />' .
-      '<meta property="og:title" content="' . $title . '" />' .
-      '<meta property="og:description" content="' . $description . '" />' .
-      '<meta property="og:url" content="' . $url . '" />' .
-      '<meta property="og:image" content="' . $image . '" />' .
+      '<meta property="og:title" content="' .
+      $title .
+      '" />' .
+      '<meta property="og:description" content="' .
+      $description .
+      '" />' .
+      '<meta property="og:url" content="' .
+      $url .
+      '" />' .
+      '<meta property="og:image" content="' .
+      $image .
+      '" />' .
       '<meta property="og:image:alt" content="Zealot Server game artwork" />' .
       '<meta name="twitter:card" content="summary_large_image" />' .
-      '<meta name="twitter:title" content="' . $title . '" />' .
-      '<meta name="twitter:description" content="' . $description . '" />' .
-      '<meta name="twitter:image" content="' . $image . '" />';
+      '<meta name="twitter:title" content="' .
+      $title .
+      '" />' .
+      '<meta name="twitter:description" content="' .
+      $description .
+      '" />' .
+      '<meta name="twitter:image" content="' .
+      $image .
+      '" />';
     if ($seo['page'] === 'news' && $seo['indexable']) {
-      $ret .= '<meta name="google-site-verification" content="sV_wEw-nhiAxXDnLW1YvzjntVbPBhLLVDtNZMYPoR84" />';
-      $schema = ['@context' => 'https://schema.org', '@type' => 'WebSite',
-        'name' => 'Zealot Server', 'alternateName' => 'Zealot', 'url' => 'https://www.zealot.website/'];
-      $ret .= '<script type="application/ld+json">' . json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '</script>';
+      $ret .=
+        '<meta name="google-site-verification" content="sV_wEw-nhiAxXDnLW1YvzjntVbPBhLLVDtNZMYPoR84" />';
+      $schema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'WebSite',
+        'name' => 'Zealot Server',
+        'alternateName' => 'Zealot',
+        'url' => 'https://www.zealot.website/',
+      ];
+      $ret .=
+        '<script type="application/ld+json">' .
+        json_encode(
+          $schema,
+          JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+        ) .
+        '</script>';
     }
   }
-  $ret .= '<meta name="generator" content="MyAAC" />' .
-    '<link rel="stylesheet" type="text/css" href="' . BASE_URL . 'tools/css/messages.css" />' .
-    '<script type="text/javascript" src="' . BASE_URL . 'tools/js/jquery.min.js"></script>';
+  $ret .=
+    '<meta name="generator" content="MyAAC" />' .
+    '<link rel="stylesheet" type="text/css" href="' .
+    BASE_URL .
+    'tools/css/messages.css" />' .
+    '<script type="text/javascript" src="' .
+    BASE_URL .
+    'tools/js/jquery.min.js"></script>';
 
   if ($config['recaptcha_enabled']) {
     $ret .= "<script src='https://www.google.com/recaptcha/api.js'></script>";
@@ -934,11 +1036,13 @@ function template_footer()
     global $visitors;
     $amount = $visitors->getAmountVisitors();
     $ret .=
-      '<br/>' . t('footer.visitors', null, [
+      '<br/>' .
+      t('footer.visitors', null, [
         'verb' => $amount > 1 ? 'are' : 'is',
         'count' => $amount,
         'plural' => $amount > 1 ? 's' : '',
-      ]) . ' • ';
+      ]) .
+      ' • ';
   }
 
   if ($config['views_counter']) {
@@ -953,14 +1057,23 @@ function template_footer()
     $ret .= '<br/>' . $config['footer'];
   }
 
-  return $ret . '<br/>' . t('footer.contact') . ' <a href="mailto:server.zealot@gmail.com">server.zealot@gmail.com</a>' .
-    '<br/>' . t('footer.copyright') . ' <strong>&copy; Zealot</strong>. ' . t('footer.rights');
+  return $ret .
+    '<br/>' .
+    t('footer.contact') .
+    ' <a href="mailto:server.zealot@gmail.com">server.zealot@gmail.com</a>' .
+    '<br/>' .
+    t('footer.copyright') .
+    ' <strong>&copy; Zealot</strong>. ' .
+    t('footer.rights');
 }
 
 function template_ga_code()
 {
   global $config, $twig;
-  if (!isset($config['google_analytics_id']) || !preg_match('/^G-[A-Z0-9]+$/', $config['google_analytics_id'])) {
+  if (
+    !isset($config['google_analytics_id']) ||
+    !preg_match('/^G-[A-Z0-9]+$/', $config['google_analytics_id'])
+  ) {
     return '';
   }
   require_once SYSTEM . 'libs/zealot/seo.php';
