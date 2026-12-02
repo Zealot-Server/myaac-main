@@ -382,7 +382,7 @@ $config = [
 
   // other
   'email_lai_sec_interval' => 60, // time in seconds between e-mails to one account from lost account interface, block spam
-  'google_analytics_id' => '', // e.g.: UA-XXXXXXX-X
+  'google_analytics_id' => 'G-VW890MBQTD', // Zealot GA4 web stream; public measurement ID
   'experiencetable_columns' => 4, // how many columns to display in experience table page. * experiencetable_rows, 5 = 500 (will show up to 500 level)
   'experiencetable_rows' => 500, // till how many levels in one column
   'date_timezone' => 'America/Sao_Paulo', // more info at http://php.net/manual/en/timezones.php

@@ -875,60 +875,43 @@ function template_header($is_admin = false)
 {
   global $title_full, $config;
   $charset = isset($config['charset']) ? $config['charset'] : 'utf-8';
-  $shareTitle = $config['share_title'] ?? 'Zealot Server';
-  $shareDescription = $config['share_description'] ?? $config['meta_description'];
-  $shareTitle = htmlspecialchars($shareTitle, ENT_QUOTES, $charset);
-  $shareDescription = htmlspecialchars($shareDescription, ENT_QUOTES, $charset);
-
-  $ret =
-    '
-	<meta charset="' .
-    $charset .
-    '">
-	<meta http-equiv="content-language" content="' .
-    $config['language'] .
-    '" />
-	<meta http-equiv="content-type" content="text/html; charset=' .
-    $charset .
-    '" />';
+  $ret = '<meta charset="' . htmlspecialchars($charset, ENT_QUOTES, 'UTF-8') . '">';
   if (!$is_admin) {
-    $ret .=
-      '
-	<base href="' .
-      BASE_URL .
-      '" />
-	<title>' .
-      $title_full .
-      '</title>';
+    require_once SYSTEM . 'libs/zealot/seo.php';
+    $seo = zealotSeoMetadata(defined('PAGE') ? PAGE : 'news', $_GET);
+    $escape = static function ($value) { return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); };
+    $title = $escape($seo['title']);
+    $documentTitle = $seo['indexable'] ? $title : $escape(strip_tags((string) ($title_full ?? $seo['title'])));
+    $description = $escape($seo['description']);
+    $url = $escape($seo['url']);
+    $image = 'https://www.zealot.website/templates/tibiacom/images/header/zealot-site-background.jpg';
+    $robots = $seo['indexable'] ? 'index, follow, max-image-preview:large' : 'noindex, follow';
+    $ret .= '<base href="' . $escape(BASE_URL) . '" />' .
+      '<title>' . $documentTitle . '</title>' .
+      '<meta name="description" content="' . $description . '" />' .
+      '<meta name="robots" content="' . $robots . '" />' .
+      '<link rel="canonical" href="' . $url . '" />' .
+      '<meta property="og:type" content="website" />' .
+      '<meta property="og:site_name" content="Zealot Server" />' .
+      '<meta property="og:title" content="' . $title . '" />' .
+      '<meta property="og:description" content="' . $description . '" />' .
+      '<meta property="og:url" content="' . $url . '" />' .
+      '<meta property="og:image" content="' . $image . '" />' .
+      '<meta property="og:image:alt" content="Zealot Server game artwork" />' .
+      '<meta name="twitter:card" content="summary_large_image" />' .
+      '<meta name="twitter:title" content="' . $title . '" />' .
+      '<meta name="twitter:description" content="' . $description . '" />' .
+      '<meta name="twitter:image" content="' . $image . '" />';
+    if ($seo['page'] === 'news' && $seo['indexable']) {
+      $ret .= '<meta name="google-site-verification" content="sV_wEw-nhiAxXDnLW1YvzjntVbPBhLLVDtNZMYPoR84" />';
+      $schema = ['@context' => 'https://schema.org', '@type' => 'WebSite',
+        'name' => 'Zealot Server', 'alternateName' => 'Zealot', 'url' => 'https://www.zealot.website/'];
+      $ret .= '<script type="application/ld+json">' . json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '</script>';
+    }
   }
-
-  $ret .=
-    '
-	<meta name="description" content="' .
-    $shareDescription .
-    '" />
-	<meta property="og:type" content="website" />
-	<meta property="og:site_name" content="Zealot Server" />
-	<meta property="og:title" content="' . $shareTitle . '" />
-	<meta property="og:description" content="' . $shareDescription . '" />
-	<meta name="twitter:card" content="summary" />
-	<meta name="twitter:title" content="' . $shareTitle . '" />
-	<meta name="twitter:description" content="' . $shareDescription . '" />
-	<meta name="keywords" content="' .
-    $config['meta_keywords'] .
-    ', myaac, wodzaac" />
-	<meta name="generator" content="MyAAC" />
-	<link rel="stylesheet" type="text/css" href="' .
-    BASE_URL .
-    'tools/css/messages.css" />
-	<script type="text/javascript" src="' .
-    BASE_URL .
-    'tools/js/jquery.min.js"></script>
-	<noscript>
-		<div class="warning" style="text-align: center; font-size: 14px;">Your browser does not support JavaScript or its disabled!<br/>
-			Please turn it on, or be aware that some features on this website will not work correctly.</div>
-	</noscript>
-';
+  $ret .= '<meta name="generator" content="MyAAC" />' .
+    '<link rel="stylesheet" type="text/css" href="' . BASE_URL . 'tools/css/messages.css" />' .
+    '<script type="text/javascript" src="' . BASE_URL . 'tools/js/jquery.min.js"></script>';
 
   if ($config['recaptcha_enabled']) {
     $ret .= "<script src='https://www.google.com/recaptcha/api.js'></script>";
@@ -977,10 +960,14 @@ function template_footer()
 function template_ga_code()
 {
   global $config, $twig;
-  if (!isset($config['google_analytics_id'][0])) {
+  if (!isset($config['google_analytics_id']) || !preg_match('/^G-[A-Z0-9]+$/', $config['google_analytics_id'])) {
     return '';
   }
-
+  require_once SYSTEM . 'libs/zealot/seo.php';
+  $seo = zealotSeoMetadata(defined('PAGE') ? PAGE : 'news', $_GET);
+  if (!$seo['indexable']) {
+    return '';
+  }
   return $twig->render('google_analytics.html.twig');
 }
 
